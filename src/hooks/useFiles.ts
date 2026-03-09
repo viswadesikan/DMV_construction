@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 
 export interface FileItem {
   id: string;
@@ -42,6 +42,8 @@ const saveFiles = (files: FileItem[]) => {
 
 export function useFiles() {
   const [files, setFiles] = useState<FileItem[]>(getStoredFiles);
+  const [deletedFile, setDeletedFile] = useState<FileItem | null>(null);
+  const undoTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const addFile = useCallback((name: string, category: string, subcategory?: string, fileData?: string, fileType?: string) => {
     const newFile: FileItem = {
@@ -69,7 +71,37 @@ export function useFiles() {
     [files]
   );
 
+  const deleteFile = useCallback((id: string) => {
+    const fileToDelete = files.find((f) => f.id === id);
+    if (!fileToDelete) return;
+
+    setDeletedFile(fileToDelete);
+    setFiles((prev) => {
+      const updated = prev.filter((f) => f.id !== id);
+      saveFiles(updated);
+      return updated;
+    });
+
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = setTimeout(() => {
+      setDeletedFile(null);
+    }, 10000);
+  }, [files]);
+
+  const undoDelete = useCallback(() => {
+    if (!deletedFile) return;
+    
+    setFiles((prev) => {
+      const updated = [deletedFile, ...prev];
+      saveFiles(updated);
+      return updated;
+    });
+    
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+    setDeletedFile(null);
+  }, [deletedFile]);
+
   const recentFiles = files.slice(0, 10);
 
-  return { files, recentFiles, addFile, getFilesByCategory };
+  return { files, recentFiles, addFile, getFilesByCategory, deleteFile, deletedFile, undoDelete };
 }

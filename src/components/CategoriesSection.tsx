@@ -6,6 +6,7 @@ import type { FileItem } from "@/hooks/useFiles";
 interface CategoriesSectionProps {
   getFilesByCategory: (cat: string, sub?: string) => FileItem[];
   addFile: (name: string, category: string, subcategory?: string) => void;
+  deleteFile: (id: string) => void;
 }
 
 const tabs = [
@@ -14,7 +15,7 @@ const tabs = [
   { id: "vasthu", label: "Vasthu Plan", icon: Compass },
 ];
 
-const CategoriesSection = ({ getFilesByCategory, addFile }: CategoriesSectionProps) => {
+const CategoriesSection = ({ getFilesByCategory, addFile, deleteFile }: CategoriesSectionProps) => {
   const [activeTab, setActiveTab] = useState("dtcp");
 
   return (
@@ -50,22 +51,22 @@ const CategoriesSection = ({ getFilesByCategory, addFile }: CategoriesSectionPro
 
         {activeTab === "dtcp" && (
           <div className="grid gap-8 md:grid-cols-2">
-            <FileUploadCard title="Layout" files={getFilesByCategory("dtcp", "layout")} onUpload={(name, data, type) => addFile(name, "dtcp", "layout", data, type)} />
-            <FileUploadCard title="Building" files={getFilesByCategory("dtcp", "building")} onUpload={(name, data, type) => addFile(name, "dtcp", "building", data, type)} />
+            <FileUploadCard title="Layout" files={getFilesByCategory("dtcp", "layout")} onUpload={(name, data, type) => addFile(name, "dtcp", "layout", data, type)} onDelete={deleteFile} />
+            <FileUploadCard title="Building" files={getFilesByCategory("dtcp", "building")} onUpload={(name, data, type) => addFile(name, "dtcp", "building", data, type)} onDelete={deleteFile} />
           </div>
         )}
 
         {activeTab === "localbody" && (
           <div className="grid gap-8 md:grid-cols-3">
-            <FileUploadCard title="Village Panchayat" files={getFilesByCategory("localbody", "village")} onUpload={(name, data, type) => addFile(name, "localbody", "village", data, type)} />
-            <FileUploadCard title="Town Panchayat" files={getFilesByCategory("localbody", "town")} onUpload={(name, data, type) => addFile(name, "localbody", "town", data, type)} />
-            <FileUploadCard title="Municipality" files={getFilesByCategory("localbody", "municipality")} onUpload={(name, data, type) => addFile(name, "localbody", "municipality", data, type)} />
+            <FileUploadCard title="Village Panchayat" files={getFilesByCategory("localbody", "village")} onUpload={(name, data, type) => addFile(name, "localbody", "village", data, type)} onDelete={deleteFile} />
+            <FileUploadCard title="Town Panchayat" files={getFilesByCategory("localbody", "town")} onUpload={(name, data, type) => addFile(name, "localbody", "town", data, type)} onDelete={deleteFile} />
+            <FileUploadCard title="Municipality" files={getFilesByCategory("localbody", "municipality")} onUpload={(name, data, type) => addFile(name, "localbody", "municipality", data, type)} onDelete={deleteFile} />
           </div>
         )}
 
         {activeTab === "vasthu" && (
           <div className="mx-auto max-w-lg">
-            <FileUploadCard title="Vasthu Plan" files={getFilesByCategory("vasthu")} onUpload={(name, data, type) => addFile(name, "vasthu", undefined, data, type)} />
+            <FileUploadCard title="Vasthu Plan" files={getFilesByCategory("vasthu")} onUpload={(name, data, type) => addFile(name, "vasthu", undefined, data, type)} onDelete={deleteFile} />
           </div>
         )}
       </div>

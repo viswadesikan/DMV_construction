@@ -1,14 +1,15 @@
 import { useState, useRef } from "react";
-import { Upload, Download, Eye, FileText, X } from "lucide-react";
+import { Upload, Download, Eye, FileText, X, Trash2 } from "lucide-react";
 import type { FileItem } from "@/hooks/useFiles";
 
 interface FileUploadCardProps {
   title: string;
   files: FileItem[];
   onUpload: (name: string, fileData: string, fileType: string) => void;
+  onDelete?: (id: string) => void;
 }
 
-const FileUploadCard = ({ title, files, onUpload }: FileUploadCardProps) => {
+const FileUploadCard = ({ title, files, onUpload, onDelete }: FileUploadCardProps) => {
   const [dragOver, setDragOver] = useState(false);
   const [viewFile, setViewFile] = useState<FileItem | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -106,6 +107,11 @@ const FileUploadCard = ({ title, files, onUpload }: FileUploadCardProps) => {
                         <Download className="h-3.5 w-3.5" />
                       </button>
                     </>
+                  )}
+                  {onDelete && (
+                    <button onClick={() => onDelete(file.id)} className="rounded-lg p-1.5 text-muted-foreground transition-all hover:bg-destructive/10 hover:text-destructive" title="Delete">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   )}
                 </div>
               </div>

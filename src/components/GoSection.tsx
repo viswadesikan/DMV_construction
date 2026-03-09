@@ -5,6 +5,7 @@ import type { FileItem } from "@/hooks/useFiles";
 interface GoSectionProps {
   getFilesByCategory: (cat: string, sub?: string) => FileItem[];
   addFile: (name: string, category: string, subcategory?: string, fileData?: string, fileType?: string) => void;
+  deleteFile: (id: string) => void;
 }
 
 const folders = [
@@ -13,7 +14,7 @@ const folders = [
   { id: "localbody", label: "Local Body G.O's" },
 ];
 
-const GoSection = ({ getFilesByCategory, addFile }: GoSectionProps) => {
+const GoSection = ({ getFilesByCategory, addFile, deleteFile }: GoSectionProps) => {
   return (
     <section className="py-14">
       <div className="container mx-auto px-4">
@@ -30,6 +31,7 @@ const GoSection = ({ getFilesByCategory, addFile }: GoSectionProps) => {
               title={folder.label}
               files={getFilesByCategory("go", folder.id)}
               onUpload={(name, data, type) => addFile(name, "go", folder.id, data, type)}
+              onDelete={deleteFile}
             />
           ))}
         </div>

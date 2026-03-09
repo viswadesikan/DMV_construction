@@ -12,7 +12,7 @@ const AdminPage = () => {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
-  const { recentFiles, getFilesByCategory, addFile } = useFiles();
+  const { recentFiles, getFilesByCategory, addFile, deleteFile, deletedFile, undoDelete } = useFiles();
 
   const handleLogin = useCallback(
     (e: React.FormEvent) => {
@@ -97,9 +97,18 @@ const AdminPage = () => {
 
       <RecentFiles files={recentFiles} />
       <div className="section-divider mx-auto max-w-4xl" />
-      <CategoriesSection getFilesByCategory={getFilesByCategory} addFile={addFile} />
+      <CategoriesSection getFilesByCategory={getFilesByCategory} addFile={addFile} deleteFile={deleteFile} />
       <div className="section-divider mx-auto max-w-4xl" />
-      <GoSection getFilesByCategory={getFilesByCategory} addFile={addFile} />
+      <GoSection getFilesByCategory={getFilesByCategory} addFile={addFile} deleteFile={deleteFile} />
+      
+      {deletedFile && (
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-xl bg-destructive px-6 py-4 text-destructive-foreground shadow-lg">
+          <span className="text-sm font-medium">File deleted: {deletedFile.name}</span>
+          <button onClick={undoDelete} className="rounded-lg bg-destructive-foreground px-4 py-2 text-xs font-bold text-destructive hover:opacity-90">
+            UNDO
+          </button>
+        </div>
+      )}
     </div>
   );
 };

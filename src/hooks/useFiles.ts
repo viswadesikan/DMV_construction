@@ -1,4 +1,6 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 export interface FileItem {
   id: string;
@@ -6,100 +8,92 @@ export interface FileItem {
   uploadDate: string;
   category: string;
   subcategory?: string;
-  fileData?: string;
+  fileUrl?: string;
   fileType?: string;
 }
 
-const generateId = () => Math.random().toString(36).substring(2, 9);
-
-const STORAGE_KEY = "dmv_files";
-
-const getStoredFiles = (): FileItem[] => {
-  try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : getDefaultFiles();
-  } catch {
-    return getDefaultFiles();
-  }
-};
-
-const getDefaultFiles = (): FileItem[] => [
-  { id: generateId(), name: "DTCP Layout Plan - Plot A", uploadDate: "2026-02-15", category: "dtcp", subcategory: "layout" },
-  { id: generateId(), name: "Building Approval - Block C", uploadDate: "2026-02-14", category: "dtcp", subcategory: "building" },
-  { id: generateId(), name: "Village Panchayat Permit", uploadDate: "2026-02-13", category: "localbody", subcategory: "village" },
-  { id: generateId(), name: "Town Panchayat NOC", uploadDate: "2026-02-12", category: "localbody", subcategory: "town" },
-  { id: generateId(), name: "Municipality Clearance", uploadDate: "2026-02-11", category: "localbody", subcategory: "municipality" },
-  { id: generateId(), name: "Vasthu Compliance Report", uploadDate: "2026-02-10", category: "vasthu" },
-  { id: generateId(), name: "DTCP Layout G.O 2026", uploadDate: "2026-02-09", category: "go", subcategory: "dtcp-layout" },
-  { id: generateId(), name: "Building G.O Amendment", uploadDate: "2026-02-08", category: "go", subcategory: "building" },
-  { id: generateId(), name: "Local Body G.O Update", uploadDate: "2026-02-07", category: "go", subcategory: "localbody" },
-  { id: generateId(), name: "Site Inspection Report", uploadDate: "2026-02-06", category: "dtcp", subcategory: "building" },
-];
-
-const saveFiles = (files: FileItem[]) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
-};
+const toFileItem = (f: any): FileItem => ({
+  id: f._id,
+  name: f.name,
+  uploadDate: f.createdAt?.split("T")[0],
+  category: f.category,
+  subcategory: f.subcategory,
+  fileUrl: f.filePath ? `${API_URL}${f.filePath}` : undefined,
+  fileType: f.fileType,
+});
 
 export function useFiles() {
-  const [files, setFiles] = useState<FileItem[]>(getStoredFiles);
+  const [files, setFiles] = useState<FileItem[]>([]);
   const [deletedFile, setDeletedFile] = useState<FileItem | null>(null);
   const undoTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const addFile = useCallback((name: string, category: string, subcategory?: string, fileData?: string, fileType?: string) => {
-    const newFile: FileItem = {
-      id: generateId(),
-      name,
-      uploadDate: new Date().toISOString().split("T")[0],
-      category,
-      subcategory,
-      fileData,
-      fileType,
-    };
-    setFiles((prev) => {
-      const updated = [newFile, ...prev];
-      saveFiles(updated);
-      return updated;
-    });
+  useEffect(() => {
+    fetchFiles();
   }, []);
 
-  const getFilesByCategory = useCallback(
-    (category: string, subcategory?: string) => {
-      return files.filter(
-        (f) => f.category === category && (!subcategory || f.subcategory === subcategory)
-      );
-    },
-    [files]
-  );
+  const fetchFiles = async () => {
+    const res = await fetch(`${API_URL}/api/files`);
+    const data = await res.json();
+    setFiles(data.map(toFileItem));
+  };
 
-  const deleteFile = useCallback((id: string) => {
+  const addFile = useCallback(async (
+    name: string,
+    category: string,
+    subcategory?: string,
+    fileData?: string,
+    fileType?: string
+  ) => {
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("category", category);
+    if (subcategory) formData.append("subcategory", subcategory);
+
+    if (fileData && fileType) {
+      const base64 = fileData.split(",")[1];
+      const byteArray = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const blob = new Blob([byteArray], { type: fileType });
+      formData.append("file", blob, name);
+    }
+
+    const res = await fetch(`${API_URL}/api/files`, { method: "POST", body: formData });
+    const data = await res.json();
+    setFiles((prev) => [toFileItem(data), ...prev]);
+  }, []);
+
+  const deleteFile = useCallback(async (id: string) => {
     const fileToDelete = files.find((f) => f.id === id);
     if (!fileToDelete) return;
 
     setDeletedFile(fileToDelete);
-    setFiles((prev) => {
-      const updated = prev.filter((f) => f.id !== id);
-      saveFiles(updated);
-      return updated;
-    });
+    setFiles((prev) => prev.filter((f) => f.id !== id));
+    await fetch(`${API_URL}/api/files/${id}`, { method: "DELETE" });
 
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
-    undoTimerRef.current = setTimeout(() => {
-      setDeletedFile(null);
-    }, 10000);
+    undoTimerRef.current = setTimeout(() => setDeletedFile(null), 10000);
   }, [files]);
 
-  const undoDelete = useCallback(() => {
+  const undoDelete = useCallback(async () => {
     if (!deletedFile) return;
-    
-    setFiles((prev) => {
-      const updated = [deletedFile, ...prev];
-      saveFiles(updated);
-      return updated;
-    });
-    
+
+    const formData = new FormData();
+    formData.append("name", deletedFile.name);
+    formData.append("category", deletedFile.category);
+    if (deletedFile.subcategory) formData.append("subcategory", deletedFile.subcategory);
+
+    const res = await fetch(`${API_URL}/api/files`, { method: "POST", body: formData });
+    const data = await res.json();
+    setFiles((prev) => [toFileItem(data), ...prev]);
+
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
     setDeletedFile(null);
   }, [deletedFile]);
+
+  const getFilesByCategory = useCallback((category: string, subcategory?: string) => {
+    return files.filter(
+      (f) => f.category === category && (!subcategory || f.subcategory === subcategory)
+    );
+  }, [files]);
 
   const recentFiles = files.slice(0, 10);
 

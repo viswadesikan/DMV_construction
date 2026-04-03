@@ -15,10 +15,11 @@ const ProjectsSection = () => {
   const { getFilesByCategory } = useFiles();
 
   const handleDownload = (file: FileItem) => {
-    if (!file.fileData) return;
+    if (!file.fileUrl) return;
     const link = document.createElement("a");
-    link.href = file.fileData;
+    link.href = file.fileUrl;
     link.download = file.name;
+    link.target = "_blank";
     link.click();
   };
 
@@ -39,7 +40,7 @@ const ProjectsSection = () => {
                 <p className="text-xs text-muted-foreground mt-1">{file.uploadDate}</p>
               </div>
             </div>
-            {file.fileData && (
+            {file.fileUrl && (
               <div className="flex gap-2 mt-3">
                 <button onClick={() => setViewFile(file)} className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/20 transition-colors">
                   <Eye className="h-3.5 w-3.5" /> View
@@ -134,13 +135,13 @@ const ProjectsSection = () => {
               </button>
             </div>
             <div className="p-4 overflow-auto max-h-[calc(90vh-80px)]">
-              {viewFile.fileData && viewFile.fileType?.startsWith("image/") && (
-                <img src={viewFile.fileData} alt={viewFile.name} className="w-full h-auto" />
+              {viewFile.fileUrl && viewFile.fileType?.startsWith("image/") && (
+                <img src={viewFile.fileUrl} alt={viewFile.name} className="w-full h-auto" />
               )}
-              {viewFile.fileData && viewFile.fileType === "application/pdf" && (
-                <iframe src={viewFile.fileData} className="w-full h-[70vh]" title={viewFile.name} />
+              {viewFile.fileUrl && viewFile.fileType === "application/pdf" && (
+                <iframe src={viewFile.fileUrl} className="w-full h-[70vh]" title={viewFile.name} />
               )}
-              {viewFile.fileData && !viewFile.fileType?.startsWith("image/") && viewFile.fileType !== "application/pdf" && (
+              {viewFile.fileUrl && !viewFile.fileType?.startsWith("image/") && viewFile.fileType !== "application/pdf" && (
                 <p className="text-center text-muted-foreground">Preview not available. Please download to view.</p>
               )}
             </div>

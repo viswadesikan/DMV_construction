@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import dmvLogo from "@/assets/dmv-logo-new.jpeg";
 
 const navLinks = [
@@ -24,14 +25,15 @@ const Navbar = () => {
         {/* Desktop nav */}
         <div className="hidden items-center gap-1 md:flex">
           {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary/5 hover:text-foreground"
-            >
+            <a key={link.label} href={link.href}
+              className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary/5 hover:text-foreground">
               {link.label}
             </a>
           ))}
+          <Link to="/client"
+            className="ml-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:shadow-lg transition-all">
+            Client Login
+          </Link>
         </div>
 
         {/* Mobile toggle */}

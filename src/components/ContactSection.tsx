@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Phone, MapPin, Mail, Clock, Send } from "lucide-react";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL ?? "";
 
 const ContactSection = () => {
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "" });

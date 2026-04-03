@@ -25,7 +25,7 @@ const distPath = path.join(__dirname, "../dist");
 app.use(express.static(distPath));
 
 // All non-API routes serve the React app (for client-side routing)
-app.get("*", (req, res) => {
+app.get("/{*path}", (req, res) => {
   res.sendFile(path.join(distPath, "index.html"));
 });
 
